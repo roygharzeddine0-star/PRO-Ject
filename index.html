@@ -22,7 +22,7 @@
       <button class="nav-item" data-view="experiments"><span>⌁</span> Experiments</button>
       <div class="sidebar-bottom">
         <div class="storage-status"><span class="status-dot"></span><span>LOCAL STORAGE ACTIVE</span></div>
-        <div class="version">PRO-Ject v1.0.0 · OFFLINE READY</div>
+        <div class="version">PRO-Ject v1.1.0 · OFFLINE READY</div>
       </div>
     </aside>
 
@@ -76,6 +76,14 @@
         <div class="toolbar"><input id="experimentSearch" class="search" placeholder="⌕  Search experiments..." type="search"></div>
         <div id="experimentList" class="record-list"></div>
         <div class="empty-state" id="emptyExperiments"><div class="empty-icon">⌁</div><h3>No experiments recorded</h3><p>Turn a question into a testable experiment.</p></div>
+      </section>
+      <section class="view" id="projectWorkspaceView">
+        <div class="project-workspace-head"><button class="text-button" id="backToProjects">← PROJECT LIBRARY</button><div class="project-workspace-title"><div class="eyebrow" id="workspaceCode">PROJECT FILE</div><h1 id="workspaceTitle">Project</h1><p class="muted" id="workspaceDescription"></p></div><button class="button button-quiet" id="editWorkspaceProject">EDIT PROJECT</button></div>
+        <div class="project-tabs"><button class="project-tab active" data-project-tab="overview">OVERVIEW</button><button class="project-tab" data-project-tab="journal">JOURNAL</button><button class="project-tab" data-project-tab="experiments">EXPERIMENTS</button><button class="project-tab" data-project-tab="codes">CODES</button></div>
+        <div class="project-panel active" id="projectOverviewPanel"><div class="stats-grid project-stats"><article class="stat-card"><div class="stat-label">JOURNAL ENTRIES</div><div class="stat-number" id="workspaceJournalCount">00</div></article><article class="stat-card"><div class="stat-label">EXPERIMENTS</div><div class="stat-number" id="workspaceExperimentCount">00</div></article><article class="stat-card"><div class="stat-label">CODE FILES</div><div class="stat-number" id="workspaceCodeCount">00</div></article><article class="stat-card"><div class="stat-label">PROJECT STATUS</div><div class="stat-number status-word" id="workspaceStatus">ACTIVE</div></article></div><h2 class="panel-heading">Latest activity</h2><div id="workspaceRecent" class="record-list"></div></div>
+        <div class="project-panel" id="projectJournalPanel"><div class="panel-toolbar"><div><h2>Project Journal</h2><p class="muted">Ideas, decisions and progress notes for this project.</p></div><button class="button button-amber" id="workspaceNewJournal">＋ New entry</button></div><div id="workspaceJournalList" class="record-list"></div><div class="empty-state" id="workspaceJournalEmpty"><h3>No journal entries yet</h3><p>Document the first step of this project.</p></div></div>
+        <div class="project-panel" id="projectExperimentsPanel"><div class="panel-toolbar"><div><h2>Experiments</h2><p class="muted">Tests, methods, results and next steps.</p></div><button class="button button-amber" id="workspaceNewExperiment">＋ New experiment</button></div><div id="workspaceExperimentList" class="record-list"></div><div class="empty-state" id="workspaceExperimentEmpty"><h3>No experiments yet</h3><p>Record a test when you're ready.</p></div></div>
+        <div class="project-panel" id="projectCodesPanel"><div class="panel-toolbar"><div><h2>Code Library</h2><p class="muted">Save code with a name, description and code content.</p></div><button class="button button-amber" id="workspaceNewCode">＋ Add code</button></div><div id="workspaceCodeList" class="code-grid"></div><div class="empty-state" id="workspaceCodeEmpty"><h3>No code saved</h3><p>Add your first code file or snippet to this project.</p></div></div>
       </section>
     </main>
   </div>

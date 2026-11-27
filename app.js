@@ -3,6 +3,7 @@
   let records = [];
   let modalType = "";
   let editingId = null;
+  let selectedProjectId = null;
   const today = () => new Date().toISOString().slice(0,10);
   const uid = () => "r_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -10,6 +11,7 @@
   const projects = () => records.filter(r => r.type === "project");
   const journals = () => records.filter(r => r.type === "journal");
   const experiments = () => records.filter(r => r.type === "experiment");
+  const codes = () => records.filter(r => r.type === "code");
   const toast = message => { $("toast").textContent = message; $("toast").classList.add("show"); setTimeout(()=>$("toast").classList.remove("show"),2200); };
 
   async function refresh() {
@@ -51,7 +53,34 @@
     $("experimentList").innerHTML = experiments().sort((a,b)=>b.date.localeCompare(a.date)).map(recordCard).join("");
     $("emptyJournal").classList.toggle("show", journals().length === 0);
     $("emptyExperiments").classList.toggle("show", experiments().length === 0);
+    if (selectedProjectId) renderProjectWorkspace();
     applySearches();
+  }
+  function renderProjectWorkspace() {
+    const p = projects().find(x => x.id === selectedProjectId);
+    if (!p) { selectedProjectId = null; showView("projects"); return; }
+    const own = records.filter(r => r.projectId === p.id && r.type !== "project");
+    const j = own.filter(r => r.type === "journal").sort((a,b)=>b.date.localeCompare(a.date));
+    const ex = own.filter(r => r.type === "experiment").sort((a,b)=>b.date.localeCompare(a.date));
+    const c = own.filter(r => r.type === "code").sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+    $("workspaceCode").textContent = p.code || "PROJECT FILE"; $("workspaceTitle").textContent = p.title;
+    $("workspaceDescription").textContent = p.description || "No project description yet.";
+    $("workspaceJournalCount").textContent = String(j.length).padStart(2,"0");
+    $("workspaceExperimentCount").textContent = String(ex.length).padStart(2,"0");
+    $("workspaceCodeCount").textContent = String(c.length).padStart(2,"0");
+    $("workspaceStatus").textContent = (p.status || "Active").toUpperCase();
+    $("workspaceJournalList").innerHTML = j.map(recordCard).join("");
+    $("workspaceExperimentList").innerHTML = ex.map(recordCard).join("");
+    $("workspaceRecent").innerHTML = own.sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||"")).slice(0,5).map(recordCard).join("") || '<p class="muted">No activity yet. Start with a journal entry, experiment or code file.</p>';
+    $("workspaceCodeList").innerHTML = c.map(r=>`<article class="code-card"><div class="record-meta">CODE FILE · ${niceDate((r.updatedAt||"").slice(0,10))}</div><h3>${escapeHTML(r.title)}</h3><p>${escapeHTML(r.description||"No description provided.")}</p><div class="code-card-actions"><button class="mini-button" data-edit="${r.id}">EDIT</button><button class="mini-button" data-delete="${r.id}">DELETE</button></div>${r.codeText?`<details><summary>VIEW CODE</summary><pre><code>${escapeHTML(r.codeText)}</code></pre></details>`:""}</article>`).join("");
+    $("workspaceJournalEmpty").classList.toggle("show",!j.length); $("workspaceExperimentEmpty").classList.toggle("show",!ex.length); $("workspaceCodeEmpty").classList.toggle("show",!c.length);
+  }
+  function showProjectTab(tab) {
+    ["overview","journal","experiments","codes"].forEach(t=>$("project"+t[0].toUpperCase()+t.slice(1)+"Panel").classList.toggle("active",t===tab));
+    document.querySelectorAll("[data-project-tab]").forEach(b=>b.classList.toggle("active",b.dataset.projectTab===tab));
+  }
+  function openProject(id) {
+    selectedProjectId=id; showView("projectWorkspace"); showProjectTab("overview"); renderProjectWorkspace();
   }
   function applySearches() {
     const filter = (container, query, attr) => {
@@ -72,7 +101,7 @@
   function openModal(type, existing=null) {
     modalType = type; editingId = existing?.id || null;
     const edit = !!existing;
-    const title = type === "project" ? "Project file" : type === "journal" ? "Journal entry" : "Experiment record";
+    const title = type === "project" ? "Project file" : type === "journal" ? "Journal entry" : type === "experiment" ? "Experiment record" : "Code file";
     $("modalTitle").textContent = (edit ? "Edit " : "New ") + title;
     let html = "";
     if (type === "project") {
@@ -80,8 +109,13 @@
       html += field("PROJECT CODE","code","e.g. LINK-001","text",existing?.code);
       html += field("DESCRIPTION / OBJECTIVE","description","What problem are you solving?", "textarea",existing?.description);
       html += `<div class="field"><label>STATUS</label><select name="status"><option ${existing?.status==="Active"?"selected":""}>Active</option><option ${existing?.status==="Planning"?"selected":""}>Planning</option><option ${existing?.status==="On hold"?"selected":""}>On hold</option><option ${existing?.status==="Completed"?"selected":""}>Completed</option></select></div>`;
+    } else if (type === "code") {
+      html += field("CODE NAME","title","e.g. FRAME remote receiver", "text",existing?.title);
+      html += field("DESCRIPTION","description","What does this code do?", "textarea",existing?.description);
+      html += field("CODE CONTENT","codeText","Paste or write your code here...", "textarea",existing?.codeText);
+      html += `<input type="hidden" name="projectId" value="${escapeHTML(existing?.projectId || selectedProjectId || "")}">`;
     } else {
-      html += projectOptions(existing?.projectId || "");
+      html += projectOptions(existing?.projectId || selectedProjectId || "");
       html += field("TITLE","title",type==="journal"?"What did you discover?":"What are you testing?", "text",existing?.title);
       html += field("DATE","date","","date",existing?.date || today());
       if (type === "journal") html += field("NOTES","body","Record the idea, progress, decisions or problems...", "textarea",existing?.body);
@@ -102,6 +136,7 @@
     if (!data.title?.trim()) { toast("Add a title first."); return; }
     const old = records.find(r=>r.id===editingId);
     const record = {...old, ...data, id:editingId || uid(), type:modalType, createdAt:old?.createdAt || new Date().toISOString(), updatedAt:new Date().toISOString()};
+    if (modalType !== "project" && !record.projectId && selectedProjectId) record.projectId = selectedProjectId;
     if (modalType === "project") record.updatedAt = new Date().toISOString();
     else if (!record.date) record.date = today();
     await ProjectDB.put(record);
@@ -133,6 +168,12 @@
   $("newProjectTop").onclick=$("newProjectLibrary").onclick=$("firstProject").onclick=()=>openModal("project");
   $("newJournal").onclick=$("quickJournal").onclick=()=>openModal("journal");
   $("newExperiment").onclick=$("quickExperiment").onclick=()=>openModal("experiment");
+  $("backToProjects").onclick=()=>{selectedProjectId=null;showView("projects");};
+  $("editWorkspaceProject").onclick=()=>{const p=projects().find(x=>x.id===selectedProjectId);if(p)openModal("project",p);};
+  $("workspaceNewJournal").onclick=()=>openModal("journal");
+  $("workspaceNewExperiment").onclick=()=>openModal("experiment");
+  $("workspaceNewCode").onclick=()=>openModal("code");
+  document.querySelectorAll("[data-project-tab]").forEach(b=>b.addEventListener("click",()=>showProjectTab(b.dataset.projectTab)));
   $("closeModal").onclick=$("cancelModal").onclick=closeModal;
   $("recordForm").addEventListener("submit",saveForm);
   $("exportBtn").addEventListener("click",exportBackup);
@@ -140,7 +181,7 @@
   ["projectSearch","journalSearch","experimentSearch"].forEach(id=>$(id).addEventListener("input",applySearches));
   document.body.addEventListener("click",e=>{
     const card=e.target.closest("[data-open-project]");
-    if(card){const p=records.find(r=>r.id===card.dataset.openProject);if(p)openModal("project",p);}
+    if(card){openProject(card.dataset.openProject);}
     const edit=e.target.closest("[data-edit]"); if(edit)editRecord(edit.dataset.edit);
     const del=e.target.closest("[data-delete]"); if(del)deleteRecord(del.dataset.delete);
   });
