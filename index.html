@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171a1d">
+  <meta name="description" content="PRO-Ject — personal engineering workspace">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>PRO-Ject | Engineering Workspace</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">P<span>J</span></div>
+        <div><div class="brand-name">PRO<span>-Ject</span></div><div class="brand-sub">ENGINEERING WORKSPACE</div></div>
+      </div>
+      <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-view="projects"><span>▤</span> Projects <b id="projectCount" class="nav-count">0</b></button>
+      <button class="nav-item" data-view="journal"><span>✎</span> Journal</button>
+      <button class="nav-item" data-view="experiments"><span>⌁</span> Experiments</button>
+      <div class="sidebar-bottom">
+        <div class="storage-status"><span class="status-dot"></span><span>LOCAL STORAGE ACTIVE</span></div>
+        <div class="version">PRO-Ject v1.0.0 · OFFLINE READY</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">WORKSPACE <span>/</span> <strong id="crumb">DASHBOARD</strong></div>
+        <div class="top-actions">
+          <span class="live-label"><i></i> SYSTEM ONLINE</span>
+          <button class="button button-quiet" id="exportBtn">↥ <span>Backup</span></button>
+          <button class="button button-amber" id="newProjectTop">＋ <span>New project</span></button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="page-heading">
+          <div><div class="eyebrow">PERSONAL WORKSPACE / OVERVIEW</div><h1>Engineering <em>Dashboard</em></h1><p class="muted">Your ideas, experiments and builds. All in one place.</p></div>
+          <div class="date-chip" id="todayLabel"></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label">ACTIVE PROJECTS</div><div class="stat-number" id="activeStat">00</div><div class="stat-foot">Projects in your workspace</div></article>
+          <article class="stat-card"><div class="stat-label">JOURNAL ENTRIES</div><div class="stat-number" id="journalStat">00</div><div class="stat-foot">Ideas and progress notes</div></article>
+          <article class="stat-card"><div class="stat-label">EXPERIMENTS</div><div class="stat-number" id="experimentStat">00</div><div class="stat-foot">Tests recorded</div></article>
+          <article class="stat-card accent-card"><div class="stat-label">WORKSPACE STATUS</div><div class="stat-number status-word">READY</div><div class="stat-foot"><span class="status-dot"></span> Saved on this device</div></article>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">YOUR WORK</div><h2>Recent projects</h2></div><button class="text-button" data-goto="projects">VIEW ALL →</button></div>
+        <div class="project-grid" id="recentProjects"></div>
+        <div class="empty-state" id="emptyDashboard"><div class="empty-icon">＋</div><h3>Your workspace is ready.</h3><p>Create your first project and start documenting the build.</p><button class="button button-amber" id="firstProject">Create first project</button></div>
+        <div class="quick-grid">
+          <button class="quick-card" id="quickJournal"><span class="quick-icon">✎</span><span><b>New journal entry</b><small>Record an idea or progress update</small></span><strong>＋</strong></button>
+          <button class="quick-card" id="quickExperiment"><span class="quick-icon">⌁</span><span><b>Log an experiment</b><small>Document a test and its result</small></span><strong>＋</strong></button>
+        </div>
+      </section>
+
+      <section class="view" id="projectsView">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE / FILE INDEX</div><h1>Project <em>Library</em></h1><p class="muted">Every build starts with a documented idea.</p></div><button class="button button-amber" id="newProjectLibrary">＋ New project</button></div>
+        <div class="toolbar"><input id="projectSearch" class="search" placeholder="⌕  Search projects..." type="search"><span class="muted small" id="projectTotal"></span></div>
+        <div class="project-grid" id="allProjects"></div>
+        <div class="empty-state" id="emptyProjects"><div class="empty-icon">▤</div><h3>No projects yet</h3><p>Create a project to give your invention a home.</p></div>
+      </section>
+
+      <section class="view" id="journalView">
+        <div class="page-heading"><div><div class="eyebrow">FIELD NOTES / DAILY LOG</div><h1>Engineering <em>Journal</em></h1><p class="muted">Capture decisions, discoveries, failures and next steps.</p></div><button class="button button-amber" id="newJournal">＋ New entry</button></div>
+        <div class="toolbar"><input id="journalSearch" class="search" placeholder="⌕  Search journal..." type="search"></div>
+        <div id="journalList" class="record-list"></div>
+        <div class="empty-state" id="emptyJournal"><div class="empty-icon">✎</div><h3>Your journal is blank</h3><p>Good engineering starts with good notes.</p></div>
+      </section>
+
+      <section class="view" id="experimentsView">
+        <div class="page-heading"><div><div class="eyebrow">TEST LAB / RESULTS LOG</div><h1>Experiment <em>Records</em></h1><p class="muted">Record what you tested, what happened and what you learned.</p></div><button class="button button-amber" id="newExperiment">＋ New experiment</button></div>
+        <div class="toolbar"><input id="experimentSearch" class="search" placeholder="⌕  Search experiments..." type="search"></div>
+        <div id="experimentList" class="record-list"></div>
+        <div class="empty-state" id="emptyExperiments"><div class="empty-icon">⌁</div><h3>No experiments recorded</h3><p>Turn a question into a testable experiment.</p></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><div class="eyebrow">WORKSPACE ENTRY</div><h2 id="modalTitle">New record</h2></div><button class="icon-button" id="closeModal" aria-label="Close">×</button></div>
+      <form id="recordForm">
+        <div id="formFields"></div>
+        <div class="modal-actions"><button type="button" class="button button-quiet" id="cancelModal">Cancel</button><button class="button button-amber" type="submit">Save record →</button></div>
+      </form>
+    </section>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="database.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
